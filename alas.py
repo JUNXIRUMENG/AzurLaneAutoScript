@@ -62,8 +62,21 @@ class AzurLaneAutoScript:
             logger.exception(e)
             exit(1)
 
+    def float_ball_clean(self):
+        """
+        Tool: close the float ball of channel clients, see module/device/float_ball.py
+
+        The ball is an APPLICATION_PANEL window created by the game process itself, it
+        covers screenshots and interferes with clicks. It is also closed at the start of
+        every task and in `LoginHandler._handle_app_login()`, both are no-ops without it.
+        """
+        self.device.float_ball_clean()
+
     def run(self, command, skip_first_screenshot=False):
         try:
+            # The ball stays when ALAS is restarted without restarting the game,
+            # a single `dumpsys` when there is no ball, so check it before every task.
+            self.device.float_ball_dismiss_if_enabled()
             if not skip_first_screenshot:
                 self.device.screenshot()
             self.__getattribute__(command)()

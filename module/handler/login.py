@@ -32,6 +32,11 @@ class LoginHandler(UI):
         """
         logger.hr('App login')
 
+        # The float ball of channel clients only appears after the game is restarted,
+        # close it once here instead of before every task.
+        if self.device.float_ball_enabled:
+            self.device.float_ball_dismiss(wait=10)
+
         confirm_timer = Timer(1.5, count=4).start()
         orientation_timer = Timer(5)
         login_success = False
